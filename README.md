@@ -49,6 +49,14 @@ Open your AI in this folder and paste:
 Update my second brain: commit my own changes (not install/), run "git restore install/shared/skillshare/skills/.metadata.json", then "git pull --no-rebase", then run setup again and Doctor. If the pull conflicts, keep my rules and notes and ask me about the rest.
 ```
 
+This installs new tools but keeps the installed versions. To upgrade them too, run `bash setup.sh --update` (Mac) or `.\setup.ps1 -Update` (Windows).
+
+If the pull says `refusing to merge unrelated histories`, your copy is from before the history was reset on 2026-12-25. Do not force it and do not clone again. Open your AI in this folder and paste:
+
+```text
+The shared repo's history was reset. Move my copy onto it in place, without reset --hard, git clean or force. Restore install/shared/skillshare/skills/.metadata.json and commit my own changes (not install/). Fetch, then run "git rebase --onto origin/main OLD main", where OLD is the last commit in my history that came from the shared repo (origin/main before the fetch, or origin/main@{1} if it was already fetched). If there is a conflict, stop and ask me. Then tell me how to run setup again and Doctor.
+```
+
 ### Your notes stay yours
 
 The `no-push` setting redirects pushes to `origin` away from the public template. Check the destination before sharing anything. Do not change it back. To back up your notes, create your own **private** GitHub repo and point pushes at it; pulls still come from the shared repo:
