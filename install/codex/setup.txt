@@ -1,0 +1,4 @@
+# Codex reads shared skills from ~/.agents/skills; register the REA MCP server and shared skill when Codex is installed.
+mac: reverse-engineer-anything | maintenance --check-rea codex || { [ "$?" = 3 ] && npx -y rea-agents@latest setup --client codex --yes; }
+win: reverse-engineer-anything | & python $helper --check-rea codex; if ($LASTEXITCODE -eq 3) { npx -y rea-agents@latest setup --client codex --yes } elseif ($LASTEXITCODE -ne 0) { throw "REA check failed" }
+update: reverse-engineer-anything | npx -y rea-agents@latest setup --client codex --yes

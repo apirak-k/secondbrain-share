@@ -1,0 +1,109 @@
+# Claude Code plugins, mods and Claude-specific setup. Requires an existing Claude CLI.
+# Windows: planning-with-files' hooks run "sh" directly (not through a shell); put Git for Windows' sh.exe on PATH
+win: git-sh-path | $p = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin'; if (-not (Test-Path "$p\sh.exe")) { throw "sh.exe not found in $p" }; $u=[Environment]::GetEnvironmentVariable('Path','User'); if($u -notlike "*$p*"){ [Environment]::SetEnvironmentVariable('Path',"$u;$p",'User') }
+# Windows: hyperframes' repo has paths over 260 characters, so its plugin clone fails ("Filename too long") when the user name is long
+win: git-longpaths | git config --global core.longpaths true
+official-marketplace | claude plugin marketplace add anthropics/claude-plugins-official
+
+# Install native plugins once per machine. Import their IDs for Skillshare updates.
+# --- Coding workflow ---
+superpowers | claude plugin install superpowers@claude-plugins-official
+superpowers | skillshare plugin import superpowers@claude-plugins-official --from claude --name superpowers -g --no-tui
+mattpocock-skills | claude plugin install mattpocock-skills@claude-plugins-official
+mattpocock-skills | skillshare plugin import mattpocock-skills@claude-plugins-official --from claude --name mattpocock-skills -g --no-tui
+pstack | claude plugin install pstack --marketplace cursor/plugins
+pstack | skillshare plugin import pstack@cursor-plugins --from claude --name pstack -g --no-tui
+agent-skills | claude plugin install agent-skills --marketplace addyosmani/agent-skills
+agent-skills | skillshare plugin import agent-skills@addy-agent-skills --from claude --name agent-skills -g --no-tui
+karpathy-skills | claude plugin install andrej-karpathy-skills --marketplace multica-ai/andrej-karpathy-skills
+karpathy-skills | skillshare plugin import andrej-karpathy-skills@karpathy-skills --from claude --name andrej-karpathy-skills -g --no-tui
+ponytail | claude plugin install ponytail --marketplace DietrichGebert/ponytail
+ponytail | skillshare plugin import ponytail@ponytail --from claude --name ponytail -g --no-tui
+planning-with-files | claude plugin install planning-with-files --marketplace OthmanAdi/planning-with-files
+planning-with-files | skillshare plugin import planning-with-files@planning-with-files --from claude --name planning-with-files -g --no-tui
+
+# --- How Claude replies ---
+caveman | claude plugin install caveman --marketplace JuliusBrussee/caveman
+caveman | skillshare plugin import caveman@caveman --from claude --name caveman -g --no-tui
+i-have-adhd | claude plugin install i-have-adhd --marketplace ayghri/i-have-adhd
+i-have-adhd | skillshare plugin import i-have-adhd@i-have-adhd --from claude --name i-have-adhd -g --no-tui
+
+# --- Writing & documents ---
+anthropic-document-skills | claude plugin install document-skills --marketplace anthropics/skills
+anthropic-document-skills | skillshare plugin import document-skills@anthropic-agent-skills --from claude --name document-skills -g --no-tui
+anthropic-example-skills | claude plugin install example-skills --marketplace anthropics/skills
+anthropic-example-skills | skillshare plugin import example-skills@anthropic-agent-skills --from claude --name example-skills -g --no-tui
+
+# --- Notes ---
+obsidian-skills | claude plugin install obsidian --marketplace obsidianmd/obsidian-skills
+obsidian-skills | skillshare plugin import obsidian@obsidian-skills --from claude --name obsidian -g --no-tui
+
+# --- Claude Code mods (need Claude Code 2.1.287+; what each does: wiki/tools.md) ---
+# Mods with no repo of their own are kept in this repo under install/claude/local/mods/, added as one local marketplace (local-mods).
+# Efficient Browser Use is Mac only: it shrinks pictures with macOS `sips`. The other local mods install on both systems (the token-saving ones are not yet tested on Windows).
+mod-claude-kit-marketplace | claude plugin marketplace add johnnyvizz/claude-kit
+mod-claude-kit | claude plugin install savvy-progress@claude-kit
+update: mod-claude-kit | claude plugin update savvy-progress@claude-kit
+mod-skins | claude plugin install skins --marketplace hellosverre/claude-skins
+update: mod-skins | claude plugin update skins@hellosverre-mods
+mod-filetree | claude plugin install filetree --marketplace data-goblin/claude-code-filetree
+update: mod-filetree | claude plugin update filetree@claude-code-filetree
+mod-cache-tax | claude plugin install cache-tax --marketplace karanb192/claude-code-mods
+update: mod-cache-tax | claude plugin update cache-tax@claude-code-mods
+# Auto keepwarm off: otherwise Cache Tax keeps pinging by itself for 3 hours after a cold cache write. Windows: set it in /config.
+mac: mod-cache-tax-config | echo '{"autoWarm":"off"}' | claude plugin configure cache-tax@claude-code-mods --values-stdin
+mod-you-should-know | claude plugin enable cc-plugin-you-should-know@builtin
+mod-local | claude plugin marketplace add "$repo/install/claude/local/mods"
+mod-local-chat-inventory | claude plugin install chat-inventory@local-mods
+update: mod-local-chat-inventory | claude plugin update chat-inventory@local-mods
+mod-local-mods | claude plugin install mods@local-mods
+update: mod-local-mods | claude plugin update mods@local-mods
+mod-local-model-router | claude plugin install model-router@local-mods
+update: mod-local-model-router | claude plugin update model-router@local-mods
+mac: mod-local-efficient-browser-use | claude plugin install efficient-browser-use@local-mods
+mac: update: mod-local-efficient-browser-use | claude plugin update efficient-browser-use@local-mods
+
+# --- Web design ---
+ui-ux-pro-max | claude plugin install ui-ux-pro-max --marketplace nextlevelbuilder/ui-ux-pro-max-skill
+ui-ux-pro-max | skillshare plugin import ui-ux-pro-max@ui-ux-pro-max-skill --from claude --name ui-ux-pro-max -g --no-tui
+impeccable | claude plugin install impeccable --marketplace pbakaus/impeccable
+impeccable | skillshare plugin import impeccable@impeccable --from claude --name impeccable -g --no-tui
+taste-skill | claude plugin install taste-skill --marketplace Leonxlnx/taste-skill
+taste-skill | skillshare plugin import taste-skill@taste-skill --from claude --name taste-skill -g --no-tui
+hallmark | claude plugin install hallmark --marketplace nutlope/hallmark
+hallmark | skillshare plugin import hallmark@hallmark --from claude --name hallmark -g --no-tui
+
+# --- Diagrams ---
+diagram-design | claude plugin install diagram-design --marketplace cathrynlavery/diagram-design
+diagram-design | skillshare plugin import diagram-design@diagram-design --from claude --name diagram-design -g --no-tui
+
+# --- Video ---
+hyperframes | claude plugin install hyperframes --marketplace heygen-com/hyperframes
+hyperframes | skillshare plugin import hyperframes@hyperframes --from claude --name hyperframes -g --no-tui
+watch | claude plugin install watch --marketplace bradautomates/claude-video
+watch | skillshare plugin import watch@claude-video --from claude --name watch -g --no-tui
+lemo-opuscar | claude plugin install lemo-opuscar --marketplace lemomo-ai/lemo-opuscar
+lemo-opuscar | skillshare plugin import lemo-opuscar@lemolab --from claude --name lemo-opuscar -g --no-tui
+pixelfx | claude plugin install pixelfx --marketplace patch-gg/pixelfx
+pixelfx | skillshare plugin import pixelfx@pixelfx --from claude --name pixelfx -g --no-tui
+
+# --- Research ---
+last30days | claude plugin install last30days --marketplace mvanhorn/last30days-skill
+last30days | skillshare plugin import last30days@last30days-skill --from claude --name last30days -g --no-tui
+
+# --- Shared skills: link Claude to the copy in ~/.agents/skills (the shared list installs it) ---
+# The skills tool makes the link itself; on Windows it copies when it cannot link, so the update line refreshes both.
+mac: archify | [ -L "$HOME/.claude/skills/archify" ] || npx -y skills@latest add https://archify.si --skill archify -a codex claude-code -g -y
+win: archify | if (-not (Get-Item "$HOME\.claude\skills\archify" -ErrorAction SilentlyContinue).LinkType) { npx -y skills@latest add https://archify.si --skill archify -a codex claude-code -g -y }
+win: update: archify | npx -y skills@latest add https://archify.si --skill archify -a codex claude-code -g -y
+
+# --- Web data ---
+# Claude does not read ~/.agents/skills. Mac links to the shared copy (an older folder or link moves to ~/.secondbrain-backups); Windows gets its own copy.
+mac: browser-use-skill | d="$HOME/.claude/skills/browser-use"; t=../../.agents/skills/browser-use; b="$HOME/.secondbrain-backups"; [ "$(readlink "$d")" = "$t" ] || { mkdir -p "$b" "${d%/*}" && { { [ ! -e "$d" ] && [ ! -L "$d" ]; } || mv "$d" "$b/browser-use-skill-$(date +%Y%m%d%H%M%S)"; } && ln -s "$t" "$d"; }
+win: browser-use-skill | browser-use skill install --target claude
+graphify-skill | graphify install
+update: graphify-skill | graphify install
+# README: setup registers the REA MCP server + skill (plugin install alone gives only the skill)
+mac: reverse-engineer-anything | maintenance --check-rea claude || { [ "$?" = 3 ] && npx -y rea-agents@latest setup --client claude_code --yes; }
+win: reverse-engineer-anything | & python $helper --check-rea claude; if ($LASTEXITCODE -eq 3) { npx -y rea-agents@latest setup --client claude_code --yes } elseif ($LASTEXITCODE -ne 0) { throw "REA check failed" }
+update: reverse-engineer-anything | npx -y rea-agents@latest setup --client claude_code --yes

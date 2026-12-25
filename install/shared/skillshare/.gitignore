@@ -1,0 +1,11 @@
+# Downloaded again by `skillshare install -g`.
+/agents/
+/backups/
+/logs/
+/plugins/
+/trash/
+/ui/
+/version-check.json
+/skills/*
+!/skills/.metadata.json
+!/skills/local/

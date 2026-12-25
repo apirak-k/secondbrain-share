@@ -1,0 +1,152 @@
+# Install list, run top to bottom by setup.sh (Mac) and setup.ps1 (Windows).
+# Format:  name | command        "mac:" / "win:" = only on that OS.   "update:" (after OS tag) = only with --update / -Update.   "remove:" (after OS tag) = only with --remove / -Remove.   "#" and blank lines are skipped.
+# Needed first: Git, and Node.js on Windows: 22.x from 22.23.4, 24.x from 24.22.1, or 26.12.1 and newer; 23.x and 25.x do not work with rea (Mac: setup installs Node).
+#
+# Programs the tools below need, and who needs them (from each repo's README / SKILL.md; optional extras left out):
+#   Python + libraries .... anthropics/skills (Word, Excel, PowerPoint, PDF), ui-ux-pro-max, diagram-design, drawio-skill, planning-with-files, caveman
+#   pandoc ................ anthropics/skills (Word)
+#   LibreOffice ........... anthropics/skills (Word, Excel, PowerPoint)
+#   Poppler ............... anthropics/skills (Word, PowerPoint, PDF)
+#   ffmpeg ................ hyperframes, video-shotcraft
+#   draw.io ............... drawio-skill
+#   Playwright + Chromium . diagram-design (PNG export)
+#   patchright Chromium ... Scrapling (browser fetching; its own Chromium build)
+#   puppeteer-core ........ hallmark (screenshot checks)
+#   jq .................... mattpocock-skills (git-guardrails hook)
+
+# --- Base ---
+# Mac: Homebrew installs the programs below. sudo -v asks for the password first, because NONINTERACTIVE mode cannot ask later.
+mac: homebrew | command -v brew >/dev/null || { sudo -v && NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; }
+mac: homebrew-path | grep -qs 'brew shellenv' ~/.zprofile || echo 'eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"' >> ~/.zprofile
+# Mac: the nodejs.org installer puts global npm packages in /usr/local (needs sudo), and rea needs Node 22.x from 22.23.4, 24.x from 24.22.1, or 26.12.1 and newer
+mac: node | HOMEBREW_NO_INSTALL_UPGRADE=1 brew install node
+mac: update: node | brew upgrade node
+mac: uv | command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+win: uv | if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" }
+mac: update: uv | curl -LsSf https://astral.sh/uv/install.sh | sh
+win: update: uv | powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+python | uv python install --default --preview-features python-install-default 3.12
+python-packages | python -m pip install -q --break-system-packages openpyxl pandas "markitdown[pptx,xlsx,docx]" pillow defusedxml lxml python-pptx pypdf pdfplumber reportlab pdf2image imageio numpy pyyaml playwright
+update: python-packages | python -m pip install -q --upgrade --break-system-packages openpyxl pandas "markitdown[pptx,xlsx,docx]" pillow defusedxml lxml python-pptx pypdf pdfplumber reportlab pdf2image imageio numpy pyyaml playwright
+# Skills call "markitdown" directly, but pip puts it in the Python folder, which is not on PATH; link it (Mac) or add a .cmd shim (Windows) in ~/.local/bin
+mac: markitdown-path | ln -sf "$(python -c 'import sysconfig;print(sysconfig.get_path("scripts"))')/markitdown" ~/.local/bin/markitdown
+win: markitdown-path | $s = python -c "import sysconfig;print(sysconfig.get_path('scripts'))"; Set-Content "$HOME\.local\bin\markitdown.cmd" "@`"$s\markitdown.exe`" %*" -Encoding ascii
+playwright-chromium | python -m playwright install chromium
+update: playwright-chromium | python -m playwright install chromium
+mac: puppeteer-core | root="$(npm root -g)" && { [ -f "$root/puppeteer-core/package.json" ] || npm i -g puppeteer-core; }
+win: puppeteer-core | $r = npm root -g; if ($LASTEXITCODE -ne 0 -or -not $r) { throw "npm root failed" }; if (-not (Test-Path (Join-Path $r 'puppeteer-core\package.json'))) { npm i -g puppeteer-core }
+update: puppeteer-core | npm i -g puppeteer-core
+mac: programs | HOMEBREW_NO_INSTALL_UPGRADE=1 brew install pandoc poppler ffmpeg jq && HOMEBREW_NO_INSTALL_UPGRADE=1 brew install --cask --adopt libreoffice drawio
+mac: update: programs | brew upgrade pandoc poppler ffmpeg jq && brew upgrade --cask libreoffice drawio
+# Obsidian updates itself, so a copy installed by hand is kept: --adopt fails on it (macOS blocks changes to another app, even with sudo)
+mac: obsidian | [ -d /Applications/Obsidian.app ] || brew install --cask obsidian
+# --no-upgrade stops winget install from upgrading already-installed programs; -1978335189 = "no newer version", -1978335135 = "already installed"
+win: programs | foreach ($id in 'JohnMacFarlane.Pandoc','oschwartz10612.Poppler','Gyan.FFmpeg','jqlang.jq','TheDocumentFoundation.LibreOffice','JGraph.Draw','Obsidian.Obsidian') { winget install --id $id -e --no-upgrade --silent --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -notin 0,-1978335189,-1978335135) { throw "$id failed" } }
+win: update: programs | $failed = @(); foreach ($id in 'JohnMacFarlane.Pandoc','oschwartz10612.Poppler','Gyan.FFmpeg','jqlang.jq','TheDocumentFoundation.LibreOffice','JGraph.Draw','Obsidian.Obsidian') { winget upgrade --id $id -e --silent --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -notin 0,-1978335189) { $failed += $id } }; if ($failed.Count -gt 0) { throw "Failed: $($failed -join ', ')" }
+# Windows: document-skills' soffice.py is written for Linux, so Claude calls soffice directly; put it on PATH
+win: libreoffice-path | $p='C:\Program Files\LibreOffice\program'; $u=[Environment]::GetEnvironmentVariable('Path','User'); if($u -notlike "*$p*"){ [Environment]::SetEnvironmentVariable('Path',"$u;$p",'User') }
+# Windows: uv tool install fails for some packages (Defender locks .data folders), so those use pip in their own venv + a .cmd shim on PATH
+mac: scrapling-cli | command -v scrapling >/dev/null || uv tool install "scrapling[all]>=0.5.1"
+win: scrapling-cli | if (-not (Test-Path "$env:LOCALAPPDATA\scrapling-venv\Scripts\scrapling.exe")) { uv venv --seed -q --allow-existing "$env:LOCALAPPDATA\scrapling-venv"; if ($LASTEXITCODE -ne 0) { throw "venv failed" }; & "$env:LOCALAPPDATA\scrapling-venv\Scripts\pip.exe" install -q "scrapling[all]>=0.5.1"; if ($LASTEXITCODE -ne 0) { throw "pip failed" } }; if (-not (Test-Path "$HOME\.local\bin\scrapling.cmd")) { Set-Content "$HOME\.local\bin\scrapling.cmd" "@`"$env:LOCALAPPDATA\scrapling-venv\Scripts\scrapling.exe`" %*" -Encoding ascii }
+mac: update: scrapling-cli | uv tool install --upgrade "scrapling[all]>=0.5.1"
+win: update: scrapling-cli | uv venv --seed -q --allow-existing "$env:LOCALAPPDATA\scrapling-venv"; if ($LASTEXITCODE -ne 0) { throw "venv failed" }; & "$env:LOCALAPPDATA\scrapling-venv\Scripts\pip.exe" install -q --upgrade "scrapling[all]>=0.5.1"; if ($LASTEXITCODE -ne 0) { throw "pip failed" }; Set-Content "$HOME\.local\bin\scrapling.cmd" "@`"$env:LOCALAPPDATA\scrapling-venv\Scripts\scrapling.exe`" %*" -Encoding ascii
+mac: remove: scrapling | uv tool uninstall scrapling && (cd "$HOME" && skillshare uninstall scrapling-official -g --force && skillshare sync -g)
+win: remove: scrapling | Remove-Item -LiteralPath "$env:LOCALAPPDATA\scrapling-venv","$HOME\.local\bin\scrapling.cmd" -Recurse -Force -ErrorAction Stop; Push-Location $HOME; try { skillshare uninstall scrapling-official -g --force; if ($LASTEXITCODE -ne 0) { throw "skillshare uninstall failed" }; skillshare sync -g; if ($LASTEXITCODE -ne 0) { throw "skillshare sync failed" } } finally { Pop-Location }
+# Scrapling SKILL.md: browser fetching needs its browsers, installed once
+scrapling-browsers | scrapling install
+update: scrapling-browsers | scrapling install
+# scrapling install fetches Playwright's Chromium, but its fetcher runs on patchright, which needs its own Chromium build
+mac: scrapling-patchright | "$(uv tool dir)/scrapling/bin/python" -m patchright install chromium
+win: scrapling-patchright | & "$env:LOCALAPPDATA\scrapling-venv\Scripts\python.exe" -m patchright install chromium
+mac: update: scrapling-patchright | "$(uv tool dir)/scrapling/bin/python" -m patchright install chromium
+win: update: scrapling-patchright | & "$env:LOCALAPPDATA\scrapling-venv\Scripts\python.exe" -m patchright install chromium
+# Pinned to 1.0.2, the version tested here (Mac and Windows). Its README says to pin exactly; it now suggests 1.0.8rc1 (a release candidate), and PyPI's newest stable is 1.0.7 (checked 2026-11-21). Move the pin on purpose, after testing.
+browser-use | uv tool install browser-use==1.0.2
+mac: remove: browser-use | uv tool uninstall browser-use && rm -rf "$HOME/.agents/skills/browser-use" && rm -f "$HOME/.claude/skills/browser-use"
+win: remove: browser-use | uv tool uninstall browser-use; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; foreach ($p in "$HOME\.agents\skills\browser-use","$HOME\.claude\skills\browser-use") { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction Stop } }
+# Without --target it also copies into ~/.codex and ~/.gemini, and Codex then lists the skill twice. Claude's side is in the Claude list.
+browser-use-skill | browser-use skill install --target agents
+mac: agent-reach | command -v agent-reach >/dev/null || uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+win: agent-reach | if (-not (Test-Path "$env:LOCALAPPDATA\agent-reach-venv\Scripts\agent-reach.exe")) { uv venv --seed -q --allow-existing "$env:LOCALAPPDATA\agent-reach-venv"; if ($LASTEXITCODE -ne 0) { throw "venv failed" }; & "$env:LOCALAPPDATA\agent-reach-venv\Scripts\pip.exe" install -q https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip; if ($LASTEXITCODE -ne 0) { throw "pip failed" } }; if (-not (Test-Path "$HOME\.local\bin\agent-reach.cmd")) { Set-Content "$HOME\.local\bin\agent-reach.cmd" "@`"$env:LOCALAPPDATA\agent-reach-venv\Scripts\agent-reach.exe`" %*" -Encoding ascii }
+mac: update: agent-reach | uv tool install --force https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+win: update: agent-reach | uv venv --seed -q --allow-existing "$env:LOCALAPPDATA\agent-reach-venv"; if ($LASTEXITCODE -ne 0) { throw "venv failed" }; & "$env:LOCALAPPDATA\agent-reach-venv\Scripts\pip.exe" install -q --upgrade https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip; if ($LASTEXITCODE -ne 0) { throw "pip failed" }; Set-Content "$HOME\.local\bin\agent-reach.cmd" "@`"$env:LOCALAPPDATA\agent-reach-venv\Scripts\agent-reach.exe`" %*" -Encoding ascii
+mac: remove: agent-reach | agent-reach uninstall && uv tool uninstall agent-reach
+win: remove: agent-reach | agent-reach uninstall; if ($LASTEXITCODE -ne 0) { throw "uninstall failed" }; Remove-Item -LiteralPath "$env:LOCALAPPDATA\agent-reach-venv","$HOME\.local\bin\agent-reach.cmd" -Recurse -Force -ErrorAction Stop
+# Windows without Developer Mode cannot make symlinks, so setup copies the skill into ~/.gemini/skills; agy already reads ~/.agents/skills. unlink removes the copy and later setups skip that folder.
+mac: agent-reach-setup | agent-reach setup
+win: agent-reach-setup | agent-reach setup; if ($LASTEXITCODE -ne 0) { throw "setup failed" }; & "$env:LOCALAPPDATA\agent-reach-venv\Scripts\agent-reach.exe" skill unlink "$HOME\.gemini\skills"; if ($LASTEXITCODE -ne 0) { throw "unlink failed" }
+mac: update: agent-reach-setup | agent-reach setup
+win: update: agent-reach-setup | agent-reach setup; if ($LASTEXITCODE -ne 0) { throw "setup failed" }; & "$env:LOCALAPPDATA\agent-reach-venv\Scripts\agent-reach.exe" skill unlink "$HOME\.gemini\skills"; if ($LASTEXITCODE -ne 0) { throw "unlink failed" }
+
+# --- Shared skills ---
+# skillshare syncs shared skills and plugins from install/shared/skillshare/ (config.yaml + skills/.metadata.json + skills/local/).
+# No remove: line for skillshare (must not delete tools silently). Remove one tool: "skillshare plugin remove NAME -g --no-tui", or "skillshare uninstall NAME -g" then "skillshare sync -g".
+mac: skillshare | command -v skillshare >/dev/null || HOMEBREW_NO_INSTALL_UPGRADE=1 brew install skillshare
+win: skillshare | if (-not (Get-Command skillshare -ErrorAction SilentlyContinue)) { irm https://raw.githubusercontent.com/runkids/skillshare/main/install.ps1 | iex }
+mac: update: skillshare | if command -v brew >/dev/null && brew list skillshare >/dev/null 2>&1; then brew upgrade skillshare; else skillshare upgrade --cli --force; fi
+win: update: skillshare | skillshare upgrade --cli --force
+mac: skillshare-config | d="$HOME/.config/skillshare"; t="$repo/install/shared/skillshare"; if [ -L "$d" ]; then if [ "$d" -ef "$t" ]; then :; else echo "$d links to $(readlink "$d"), not $t; remove it and rerun setup" >&2; false; fi; elif [ -e "$d" ]; then echo "$d already exists (not a link); move or back it up first" >&2; false; else mkdir -p "${d%/*}" && ln -s "$t" "$d"; fi
+win: skillshare-config | $d = Join-Path $env:APPDATA 'skillshare'; $t = (Resolve-Path -LiteralPath (Join-Path $repo 'install\shared\skillshare')).Path.TrimEnd('\'); $i = Get-Item -LiteralPath $d -Force -ErrorAction SilentlyContinue; if ($i) { $g = ($i.Target | Select-Object -First 1); if ($g) { $g = ($g -replace '^(\\\\\?\\|\\\?\?\\)', '').TrimEnd('\') }; if (($i.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $g -ieq $t) { } elseif ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "$d points to $g, not $t; remove it first" } else { throw "$d already exists (not a link); move or back it up first" } } else { New-Item -ItemType Directory -Path (Split-Path $d) -Force | Out-Null; New-Item -ItemType Junction -Path $d -Target $t -ErrorAction Stop | Out-Null }
+mac: skillshare-sync | d="$HOME/.config/skillshare"; t="$repo/install/shared/skillshare"; if ! [ -L "$d" ] || ! [ "$d" -ef "$t" ]; then echo "$d is not linked to $t" >&2; false; else (cd "$HOME" && skillshare install -g && skillshare sync -g && skillshare sync plugins -g --no-tui); fi
+# Windows: Git's core.autocrlf=true checks skills out as CRLF; skillshare hashes raw bytes, so every later update skips them
+# as "local changes". GIT_CONFIG_* forces LF for these commands only; the user's Git config stays as it is.
+win: skillshare-sync | $d = Join-Path $env:APPDATA 'skillshare'; $t = (Resolve-Path -LiteralPath (Join-Path $repo 'install\shared\skillshare')).Path.TrimEnd('\'); $i = Get-Item -LiteralPath $d -Force -ErrorAction SilentlyContinue; $g = if ($i) { ($i.Target | Select-Object -First 1) }; if ($g) { $g = ($g -replace '^(\\\\\?\\|\\\?\?\\)', '').TrimEnd('\') }; if (-not ($i -and ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $g -ieq $t)) { throw "$d is not linked to $t" }; $prevCfg = $env:SKILLSHARE_CONFIG; $prevApp = $env:APPDATA; $state = Join-Path $env:LOCALAPPDATA 'skillshare-state'; New-Item -ItemType Directory -Force (Join-Path $state 'skillshare') | Out-Null; $env:GIT_CONFIG_COUNT = '1'; $env:GIT_CONFIG_KEY_0 = 'core.autocrlf'; $env:GIT_CONFIG_VALUE_0 = 'input'; Push-Location $HOME; try { skillshare install -g; if ($LASTEXITCODE -ne 0) { throw "skillshare install failed" }; skillshare sync -g; if ($LASTEXITCODE -ne 0) { throw "skillshare sync failed" }; $env:SKILLSHARE_CONFIG = Join-Path $t 'config.yaml'; $env:APPDATA = $state; skillshare sync plugins -g --no-tui; if ($LASTEXITCODE -ne 0) { throw "skillshare sync plugins failed" } } finally { Remove-Item Env:GIT_CONFIG_COUNT,Env:GIT_CONFIG_KEY_0,Env:GIT_CONFIG_VALUE_0 -ErrorAction SilentlyContinue; $env:SKILLSHARE_CONFIG = $prevCfg; $env:APPDATA = $prevApp; Pop-Location }
+mac: update: skillshare-sync | (cd "$HOME" && skillshare update --all -g && skillshare sync -g)
+# Plugins are their own step, so "--update --only skillshare-plugins" skips the slow skill re-clones.
+mac: update: skillshare-plugins | (cd "$HOME" && "${py_cmd:-python3}" "$repo/install/scripts/maintenance.py" --update-plugins)
+win: update: skillshare-sync | $env:GIT_CONFIG_COUNT = '1'; $env:GIT_CONFIG_KEY_0 = 'core.autocrlf'; $env:GIT_CONFIG_VALUE_0 = 'input'; Push-Location $HOME; try { skillshare update --all -g; if ($LASTEXITCODE -ne 0) { throw "skillshare update failed" }; skillshare sync -g; if ($LASTEXITCODE -ne 0) { throw "skillshare sync failed" } } finally { Remove-Item Env:GIT_CONFIG_COUNT,Env:GIT_CONFIG_KEY_0,Env:GIT_CONFIG_VALUE_0 -ErrorAction SilentlyContinue; Pop-Location }
+win: update: skillshare-plugins | $t = (Resolve-Path -LiteralPath (Join-Path $repo 'install\shared\skillshare')).Path.TrimEnd('\'); $prevCfg = $env:SKILLSHARE_CONFIG; $prevApp = $env:APPDATA; $state = Join-Path $env:LOCALAPPDATA 'skillshare-state'; New-Item -ItemType Directory -Force (Join-Path $state 'skillshare') | Out-Null; Push-Location $HOME; try { $env:SKILLSHARE_CONFIG = Join-Path $t 'config.yaml'; $env:APPDATA = $state; & python $helper --update-plugins; if ($LASTEXITCODE -ne 0) { throw "skillshare plugin update failed" } } finally { $env:SKILLSHARE_CONFIG = $prevCfg; $env:APPDATA = $prevApp; Pop-Location }
+# One real copy in ~/.agents/skills ("-a codex" puts it there), which Codex and agy read. The Claude list links Claude to it.
+mac: archify | [ -d "$HOME/.agents/skills/archify" ] || npx -y skills@latest add https://archify.si --skill archify -a codex -g -y
+win: archify | if (-not (Test-Path "$HOME\.agents\skills\archify")) { npx -y skills@latest add https://archify.si --skill archify -a codex -g -y }
+update: archify | npx -y skills@latest add https://archify.si --skill archify -a codex -g -y
+remove: archify | npx -y skills@latest remove archify -g -y
+
+# --- Understand code & apps ---
+mac: graphify | command -v graphify >/dev/null || uv tool install graphifyy
+win: graphify | if (-not (Test-Path "$env:LOCALAPPDATA\graphify-venv\Scripts\graphify.exe")) { uv venv --seed -q --allow-existing "$env:LOCALAPPDATA\graphify-venv"; if ($LASTEXITCODE -ne 0) { throw "venv failed" }; & "$env:LOCALAPPDATA\graphify-venv\Scripts\pip.exe" install -q graphifyy; if ($LASTEXITCODE -ne 0) { throw "pip failed" } }; if (-not (Test-Path "$HOME\.local\bin\graphify.cmd")) { Set-Content "$HOME\.local\bin\graphify.cmd" "@`"$env:LOCALAPPDATA\graphify-venv\Scripts\graphify.exe`" %*" -Encoding ascii }
+mac: update: graphify | uv tool install --upgrade graphifyy
+win: update: graphify | uv venv --seed -q --allow-existing "$env:LOCALAPPDATA\graphify-venv"; if ($LASTEXITCODE -ne 0) { throw "venv failed" }; & "$env:LOCALAPPDATA\graphify-venv\Scripts\pip.exe" install -q --upgrade graphifyy; if ($LASTEXITCODE -ne 0) { throw "pip failed" }; Set-Content "$HOME\.local\bin\graphify.cmd" "@`"$env:LOCALAPPDATA\graphify-venv\Scripts\graphify.exe`" %*" -Encoding ascii
+# The generic target supplies Codex and agy. Claude has a separate native variant.
+graphify-skill | graphify install --platform agents
+update: graphify-skill | graphify install --platform agents
+# From the home folder: graphify also edits a CLAUDE.md or AGENTS.md in the folder it runs in
+mac: remove: graphify | cd ~ && graphify uninstall && uv tool uninstall graphifyy
+win: remove: graphify | Set-Location $HOME; graphify uninstall; if ($LASTEXITCODE -ne 0) { throw "uninstall failed" }; Remove-Item -LiteralPath "$env:LOCALAPPDATA\graphify-venv","$HOME\.local\bin\graphify.cmd" -Recurse -Force -ErrorAction Stop
+# REA registers its MCP server and ~/.agents/skills/reverse-engineer-anything per present client in claude/codex/agy lists; one uninstall cleans all of them.
+remove: reverse-engineer-anything | npx -y rea-agents@latest uninstall
+
+# --- Extra CLIs (rtk, marp, cli-anything-hub, yt-dlp, opencode) ---
+mac: rtk | command -v rtk >/dev/null || HOMEBREW_NO_INSTALL_UPGRADE=1 brew install rtk
+win: rtk | if (-not (Get-Command rtk -ErrorAction SilentlyContinue)) { winget install --id rtk-ai.rtk -e --no-upgrade --silent --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -notin 0,-1978335189,-1978335135) { throw "rtk failed" } }
+mac: update: rtk | brew upgrade rtk
+win: update: rtk | winget upgrade --id rtk-ai.rtk -e --silent --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -notin 0,-1978335189) { throw "rtk update failed" }
+mac: remove: rtk | brew uninstall rtk
+win: remove: rtk | winget uninstall --id rtk-ai.rtk -e --silent
+mac: yt-dlp | command -v yt-dlp >/dev/null || HOMEBREW_NO_INSTALL_UPGRADE=1 brew install yt-dlp
+win: yt-dlp | if (-not (Get-Command yt-dlp -ErrorAction SilentlyContinue)) { winget install --id yt-dlp.yt-dlp -e --no-upgrade --silent --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -notin 0,-1978335189,-1978335135) { throw "yt-dlp failed" } }
+mac: update: yt-dlp | brew upgrade yt-dlp
+win: update: yt-dlp | winget upgrade --id yt-dlp.yt-dlp -e --silent --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -notin 0,-1978335189) { throw "yt-dlp update failed" }
+mac: remove: yt-dlp | brew uninstall yt-dlp
+win: remove: yt-dlp | winget uninstall --id yt-dlp.yt-dlp -e --silent
+mac: marp-cli | command -v marp >/dev/null || npm i -g @marp-team/marp-cli
+win: marp-cli | if (-not (Get-Command marp -ErrorAction SilentlyContinue)) { npm i -g @marp-team/marp-cli }
+update: marp-cli | npm i -g @marp-team/marp-cli
+remove: marp-cli | npm uninstall -g @marp-team/marp-cli
+mac: cli-anything-hub | command -v cli-hub >/dev/null || uv tool install cli-anything-hub
+win: cli-anything-hub | if (-not (Get-Command cli-hub -ErrorAction SilentlyContinue)) { uv tool install cli-anything-hub }
+update: cli-anything-hub | uv tool install --upgrade cli-anything-hub
+remove: cli-anything-hub | uv tool uninstall cli-anything-hub
+mac: opencode | command -v opencode >/dev/null || HOMEBREW_NO_INSTALL_UPGRADE=1 brew install anomalyco/tap/opencode-v2
+win: opencode | if (-not (Get-Command opencode -ErrorAction SilentlyContinue)) { npm i -g @opencode/cli }
+mac: update: opencode | brew upgrade anomalyco/tap/opencode-v2
+win: update: opencode | npm i -g @opencode/cli
+mac: remove: opencode | brew uninstall anomalyco/tap/opencode-v2 && python3 "$repo/install/scripts/maintenance.py" --opencode-rules remove
+win: remove: opencode | npm uninstall -g @opencode/cli; if ($LASTEXITCODE) { exit $LASTEXITCODE }; & python "$repo/install/scripts/maintenance.py" --opencode-rules remove; exit $LASTEXITCODE
+mac: opencode-rules | if command -v opencode >/dev/null; then maintenance --opencode-rules install; fi
+win: opencode-rules | if (Get-Command opencode -ErrorAction SilentlyContinue) { & python $helper --opencode-rules install }
+win: update: opencode-rules | if (Get-Command opencode -ErrorAction SilentlyContinue) { & python $helper --opencode-rules install }
+# --- Obsidian ---
+# Obsidian rewrites .obsidian/graph.json (zoom, panels, sometimes the colors), so Git does not track it.
+# The shared colors live in .obsidian/graph-colors.json; this puts them back into graph.json. Safe to re-run.
+obsidian-graph-colors | python "$repo/install/scripts/obsidian_graph_colors.py"

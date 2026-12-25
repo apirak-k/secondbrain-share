@@ -1,0 +1,45 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.inFolder("wiki") || file.inFolder("notes")
+properties:
+  file.basename:
+    displayName: Page
+  file.folder:
+    displayName: Section
+  file.mtime:
+    displayName: Edited
+views:
+  - type: cards
+    name: Recent
+    order:
+      - file.basename
+      - file.folder
+      - file.mtime
+    sort:
+      - property: file.mtime
+        direction: DESC
+    limit: 12
+  - type: table
+    name: My notes
+    filters:
+      and:
+        - file.inFolder("notes")
+    order:
+      - file.basename
+      - file.folder
+      - file.mtime
+    sort:
+      - property: file.mtime
+        direction: DESC
+  - type: table
+    name: Sources
+    filters:
+      and:
+        - file.inFolder("wiki/sources")
+    order:
+      - file.basename
+      - file.mtime
+    sort:
+      - property: file.mtime
+        direction: DESC

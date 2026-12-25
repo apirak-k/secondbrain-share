@@ -1,0 +1,235 @@
+# Shared tools for Claude, Codex and agy. skillshare writes this file; use its commands or `skillshare ui`.
+mode: merge
+
+targets:
+  claude:
+    skills:
+      path: ~/.claude/skills
+      include: [drawio-skill, scrapling-official, humanizer, video-shotcraft, ppt-master, "local__*"]
+  universal:
+    skills:
+      path: ~/.agents/skills
+
+ignore:
+  - .DS_Store
+  - .git/
+  - __pycache__/
+
+audit:
+  block_threshold: CRITICAL
+
+plugins:
+  version: 2
+  packages:
+    agent-skills:
+      source: https://github.com/addyosmani/agent-skills.git
+      plugin: agent-skills
+      bindings:
+        antigravity-cli:
+          source: https://github.com/addyosmani/agent-skills.git
+          plugin: agent-skills
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/addyosmani/agent-skills.git
+          plugin: agent-skills
+    andrej-karpathy-skills:
+      source: https://github.com/multica-ai/andrej-karpathy-skills.git
+      plugin: andrej-karpathy-skills
+      bindings:
+        antigravity-cli:
+          source: https://github.com/multica-ai/andrej-karpathy-skills.git
+          plugin: andrej-karpathy-skills
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/multica-ai/andrej-karpathy-skills.git
+          plugin: andrej-karpathy-skills
+    caveman:
+      source: https://github.com/JuliusBrussee/caveman.git
+      plugin: caveman
+      bindings:
+        antigravity-cli:
+          source: https://github.com/JuliusBrussee/caveman.git
+          plugin: caveman
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/JuliusBrussee/caveman.git
+          plugin: caveman
+    diagram-design:
+      source: https://github.com/cathrynlavery/diagram-design.git
+      plugin: diagram-design
+      bindings:
+        antigravity-cli:
+          source: https://github.com/cathrynlavery/diagram-design.git
+          plugin: diagram-design
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/cathrynlavery/diagram-design.git
+          plugin: diagram-design
+    document-skills:
+      bindings:
+        claude:
+          imported: true
+    example-skills:
+      bindings:
+        claude:
+          imported: true
+    hallmark:
+      bindings:
+        claude:
+          imported: true
+    hyperframes:
+      bindings:
+        claude:
+          imported: true
+    i-have-adhd:
+      source: https://github.com/ayghri/i-have-adhd.git
+      plugin: i-have-adhd
+      bindings:
+        antigravity-cli:
+          source: https://github.com/ayghri/i-have-adhd.git
+          plugin: i-have-adhd
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/ayghri/i-have-adhd.git
+          plugin: i-have-adhd
+    impeccable:
+      source: https://github.com/pbakaus/impeccable.git
+      plugin: impeccable
+      bindings:
+        antigravity-cli:
+          source: https://github.com/pbakaus/impeccable.git
+          plugin: impeccable
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/pbakaus/impeccable.git
+          plugin: impeccable
+    last30days:
+      source: https://github.com/mvanhorn/last30days-skill.git
+      plugin: last30days
+      bindings:
+        antigravity-cli:
+          source: https://github.com/mvanhorn/last30days-skill.git
+          plugin: last30days
+          sync: false
+        claude:
+          imported: true
+    lemo-opuscar:
+      bindings:
+        claude:
+          imported: true
+    mattpocock-skills:
+      source: https://github.com/mattpocock/skills.git
+      plugin: mattpocock-skills
+      bindings:
+        antigravity-cli:
+          source: https://github.com/mattpocock/skills.git
+          plugin: mattpocock-skills
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/mattpocock/skills.git
+          plugin: mattpocock-skills
+    obsidian:
+      source: https://github.com/obsidianmd/obsidian-skills.git
+      plugin: obsidian
+      bindings:
+        antigravity-cli:
+          source: https://github.com/obsidianmd/obsidian-skills.git
+          plugin: obsidian
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/obsidianmd/obsidian-skills.git
+          plugin: obsidian
+    pixelfx:
+      source: https://github.com/patch-gg/pixelfx.git
+      plugin: pixelfx
+      bindings:
+        antigravity-cli:
+          source: https://github.com/patch-gg/pixelfx.git
+          plugin: pixelfx
+          sync: false
+        claude:
+          imported: true
+    planning-with-files:
+      source: https://github.com/OthmanAdi/planning-with-files.git
+      plugin: planning-with-files
+      bindings:
+        antigravity-cli:
+          source: https://github.com/OthmanAdi/planning-with-files.git
+          plugin: planning-with-files
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/OthmanAdi/planning-with-files.git
+          plugin: planning-with-files
+    ponytail:
+      source: https://github.com/DietrichGebert/ponytail.git
+      plugin: ponytail
+      bindings:
+        antigravity-cli:
+          source: https://github.com/DietrichGebert/ponytail.git
+          plugin: ponytail
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/DietrichGebert/ponytail.git
+          plugin: ponytail
+    pstack:
+      source: https://github.com/cursor/plugins.git
+      plugin: pstack
+      bindings:
+        antigravity-cli:
+          source: https://github.com/cursor/plugins.git
+          plugin: pstack
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/cursor/plugins.git
+          plugin: pstack
+    superpowers:
+      source: https://github.com/obra/superpowers.git
+      plugin: superpowers
+      bindings:
+        antigravity-cli:
+          source: https://github.com/obra/superpowers.git
+          plugin: superpowers
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/obra/superpowers.git
+          plugin: superpowers
+    taste-skill:
+      bindings:
+        claude:
+          imported: true
+    ui-ux-pro-max:
+      source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
+      plugin: ui-ux-pro-max
+      bindings:
+        antigravity-cli:
+          source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
+          plugin: ui-ux-pro-max
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git
+          plugin: ui-ux-pro-max
+    watch:
+      source: https://github.com/bradautomates/claude-video.git
+      plugin: watch
+      bindings:
+        antigravity-cli:
+          source: https://github.com/bradautomates/claude-video.git
+          plugin: watch
+        claude:
+          imported: true
+        codex:
+          source: https://github.com/bradautomates/claude-video.git
+          plugin: watch

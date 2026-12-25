@@ -1,0 +1,18 @@
+{
+  "colorGroups": [
+    {
+      "query": "path:wiki/sources",
+      "color": {
+        "a": 1,
+        "rgb": 10980346
+      }
+    },
+    {
+      "query": "path:wiki/tools.md",
+      "color": {
+        "a": 1,
+        "rgb": 16098851
+      }
+    }
+  ]
+}

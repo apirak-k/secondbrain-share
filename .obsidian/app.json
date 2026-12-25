@@ -1,0 +1,10 @@
+{
+  "showInlineTitle": false,
+  "userIgnoreFilters": [
+    "install/",
+    "README.md",
+    "CLAUDE.md",
+    "AGENTS.md",
+    "raw/"
+  ]
+}

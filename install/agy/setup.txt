@@ -1,0 +1,4 @@
+# Antigravity CLI reads ~/.agents/skills (configured by maintenance.py), so --skill-client shared avoids a duplicate copy in ~/.gemini/config/skills.
+mac: reverse-engineer-anything | maintenance --check-rea agy || { [ "$?" = 3 ] && npx -y rea-agents@latest setup --client antigravity --skill-client shared --yes; }
+win: reverse-engineer-anything | & python $helper --check-rea agy; if ($LASTEXITCODE -eq 3) { npx -y rea-agents@latest setup --client antigravity --skill-client shared --yes } elseif ($LASTEXITCODE -ne 0) { throw "REA check failed" }
+update: reverse-engineer-anything | npx -y rea-agents@latest setup --client antigravity --skill-client shared --yes
