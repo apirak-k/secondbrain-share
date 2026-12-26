@@ -814,6 +814,18 @@ class SetupTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("Python 3.8+", result.stdout)
 
+    def test_maintenance_finds_python_installed_during_setup(self):
+        # A clean Mac has no Python when setup starts; the shared list installs it before opencode-rules.
+        text = (m.REPO / "setup.sh").read_text(encoding="utf-8")
+        functions = "".join(re.search(rf"^{name}\(\) \{{\n.*?^\}}\n", text, re.M | re.S).group()
+                            for name in ("python_supported", "ensure_python", "maintenance"))
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "install/scripts").mkdir(parents=True)
+            (Path(tmp) / "install/scripts/maintenance.py").write_text("print('ran')\n")
+            result = subprocess.run(["bash", "-c", functions + 'py_cmd=""; repo="$PWD"; maintenance'],
+                                    cwd=tmp, capture_output=True, text=True)
+        self.assertEqual(result.stdout.strip(), "ran", result.stderr)
+
     def test_tools_page_matches_claude_list(self):
         repo = Path(__file__).resolve().parents[2]
         listed = (repo / "install/claude/setup.txt").read_text(encoding="utf-8")

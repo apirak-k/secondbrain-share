@@ -642,12 +642,12 @@ def doctor(home, files):
     print(", ".join(sorted(seen)))
     for app, folders in apps.items():
         for name, paths in sorted(inventory(folders).items()):
-            # install/agy/rules.md selects Superpowers only for this known pair.
+            # Known pair: agent-skills and superpowers both ship this skill.
             if app == "agy" and name == "test-driven-development" and set(paths.values()) == {
                 settings / "plugins" / plugin / "skills" / name / "SKILL.md"
                 for plugin in ("agent-skills", "superpowers")
             }:
-                print(f"Known overlap in agy: {name} (default Superpowers, Agent Skills by request)")
+                print(f"Known overlap in agy: {name} (shipped by both Superpowers and Agent Skills)")
             elif len(paths) > 1:
                 check(f"Possible duplicate in {app}: {name} in " + ", ".join(str(p.parent) for p in paths.values()), False)
     if claude_plugin_roots:

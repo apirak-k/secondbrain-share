@@ -53,7 +53,7 @@ All three main clients (Claude, Codex, agy) share the same core Skillshare tools
 |---|---|---|
 | `obsidian` | Obsidian Markdown, Bases, Canvas and Defuddle. Enable the built-in CLI once. Avoid the unrelated npm package `obsidian-cli`. Read [[schema]] before wiki edits. | |
 
-### Design and 3D
+### Design
 
 | Tool | Use it for | Only the owner can run |
 |---|---|---|
@@ -61,7 +61,6 @@ All three main clients (Claude, Codex, agy) share the same core Skillshare tools
 | `impeccable` | Polishes UI design and reviews finished work. | |
 | `taste-skill` | Front-end design (`design-taste-frontend`) and copy (`taste-copywriting`). | |
 | `hallmark` | Avoids AI-looking pages; 50 themes, redesign/audit (needs `puppeteer-core`, Chrome). | |
-| `sculta` | [3D parts and objects](https://github.com/wrong-nebula/sculta) from text commands (STL, 3MF, GLB). CLI plus skill, no MCP server. | |
 
 ### Diagrams
 
@@ -80,6 +79,12 @@ All three main clients (Claude, Codex, agy) share the same core Skillshare tools
 | `watch` | [Video evidence](https://github.com/bradautomates/claude-video#codex) via plugins in all three clients (`/watch` from `bradautomates/claude-video`): timestamped frames and transcripts via Gemini key or local `ffmpeg` + `yt-dlp`. On-demand local WhisperX (`setup.py --engine local --backend whisperx --detail balanced`) is verified and installed on Apple Silicon Mac; Windows is untested (use `gemini` or `none` on demand). | |
 | `lemo-opuscar` | [Code-rendered films](https://github.com/lemomo-ai/lemo-opuscar#install). Claude uses the plugin. Codex and agy share the upstream skill folder. First use downloads the library to `~/lemo-opuscar`. | |
 | `pixelfx` | [Pixel effects and sprite sheets](https://github.com/patch-gg/pixelfx/tree/main/skills/pixelfx). Claude uses the plugin. Codex and agy share the upstream skill. Rendering requires a pixelfx checkout and Node 18+. |
+
+### 3D
+
+| Tool | Use it for | Only the owner can run |
+|---|---|---|
+| `sculta` | [3D parts and objects](https://github.com/wrong-nebula/sculta) from text commands (STL, 3MF, GLB). CLI plus skill, no MCP server. | |
 
 ### Web and code
 

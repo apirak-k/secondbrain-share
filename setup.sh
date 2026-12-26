@@ -46,6 +46,8 @@ refresh_path() {
   hash -r
 }
 maintenance() {
+  # Python may have been installed by the shared list after py_cmd was first looked up.
+  python_supported || ensure_python || return 1
   "$py_cmd" "$repo/install/scripts/maintenance.py" --claude "$claude_dir" --codex "$codex_dir" --agy "$agy_dir" "$@"
 }
 client_planned() {
