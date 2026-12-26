@@ -116,7 +116,7 @@ win: remove: graphify | Set-Location $HOME; graphify uninstall; if ($LASTEXITCOD
 # REA registers its MCP server and ~/.agents/skills/reverse-engineer-anything per present client in claude/codex/agy lists; one uninstall cleans all of them.
 remove: reverse-engineer-anything | npx -y rea-agents@latest uninstall
 
-# --- Extra CLIs (rtk, marp, cli-anything-hub, yt-dlp, opencode) ---
+# --- Extra CLIs (rtk, marp, cli-anything-hub, yt-dlp, opencode, sculta) ---
 mac: rtk | command -v rtk >/dev/null || HOMEBREW_NO_INSTALL_UPGRADE=1 brew install rtk
 win: rtk | if (-not (Get-Command rtk -ErrorAction SilentlyContinue)) { winget install --id rtk-ai.rtk -e --no-upgrade --silent --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -notin 0,-1978335189,-1978335135) { throw "rtk failed" } }
 mac: update: rtk | brew upgrade rtk
@@ -129,6 +129,13 @@ mac: update: yt-dlp | brew upgrade yt-dlp
 win: update: yt-dlp | winget upgrade --id yt-dlp.yt-dlp -e --silent --accept-package-agreements --accept-source-agreements; if ($LASTEXITCODE -notin 0,-1978335189) { throw "yt-dlp update failed" }
 mac: remove: yt-dlp | brew uninstall yt-dlp
 win: remove: yt-dlp | winget uninstall --id yt-dlp.yt-dlp -e --silent
+# Sculta: CLI + skill (3D models), no MCP server.
+mac: sculta | command -v sculta >/dev/null || npm i -g sculta-3d
+mac: update: sculta | npm i -g sculta-3d
+mac: remove: sculta | npm uninstall -g sculta-3d && (cd "$HOME" && skillshare uninstall sculta -g --force && skillshare sync -g)
+win: sculta | if (-not (Get-Command sculta -ErrorAction SilentlyContinue)) { npm i -g sculta-3d; if ($LASTEXITCODE) { throw "sculta failed" } }
+win: update: sculta | npm i -g sculta-3d; if ($LASTEXITCODE) { throw "sculta update failed" }
+win: remove: sculta | npm uninstall -g sculta-3d; if ($LASTEXITCODE) { exit $LASTEXITCODE }; Push-Location $HOME; skillshare uninstall sculta -g --force; if (-not $LASTEXITCODE) { skillshare sync -g }; $c = $LASTEXITCODE; Pop-Location; exit $c
 mac: marp-cli | command -v marp >/dev/null || npm i -g @marp-team/marp-cli
 win: marp-cli | if (-not (Get-Command marp -ErrorAction SilentlyContinue)) { npm i -g @marp-team/marp-cli }
 update: marp-cli | npm i -g @marp-team/marp-cli

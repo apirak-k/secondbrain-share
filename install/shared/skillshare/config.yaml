@@ -5,7 +5,7 @@ targets:
   claude:
     skills:
       path: ~/.claude/skills
-      include: [drawio-skill, scrapling-official, humanizer, video-shotcraft, ppt-master, "local__*"]
+      include: [drawio-skill, scrapling-official, humanizer, video-shotcraft, ppt-master, sculta, "local__*"]
   universal:
     skills:
       path: ~/.agents/skills

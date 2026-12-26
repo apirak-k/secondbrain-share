@@ -53,7 +53,7 @@ All three main clients (Claude, Codex, agy) share the same core Skillshare tools
 |---|---|---|
 | `obsidian` | Obsidian Markdown, Bases, Canvas and Defuddle. Enable the built-in CLI once. Avoid the unrelated npm package `obsidian-cli`. Read [[schema]] before wiki edits. | |
 
-### Design
+### Design and 3D
 
 | Tool | Use it for | Only the owner can run |
 |---|---|---|
@@ -61,6 +61,7 @@ All three main clients (Claude, Codex, agy) share the same core Skillshare tools
 | `impeccable` | Polishes UI design and reviews finished work. | |
 | `taste-skill` | Front-end design (`design-taste-frontend`) and copy (`taste-copywriting`). | |
 | `hallmark` | Avoids AI-looking pages; 50 themes, redesign/audit (needs `puppeteer-core`, Chrome). | |
+| `sculta` | [3D parts and objects](https://github.com/wrong-nebula/sculta) from text commands (STL, 3MF, GLB). CLI plus skill, no MCP server. | |
 
 ### Diagrams
 

@@ -14612,6 +14612,19 @@
         "references/spiders/sessions.md": "sha256:a445bb5e63d42869386061c799f5908042624d77052a87d604c5ce392b60b54d"
       }
     },
+    "sculta": {
+      "source": "github.com/wrong-nebula/sculta/skills/sculta",
+      "type": "github-subdir",
+      "installed_at": "2026-12-26T03:03:14.811436+07:00",
+      "repo_url": "https://github.com/wrong-nebula/sculta.git",
+      "subdir": "skills/sculta",
+      "version": "6b63c23",
+      "tree_hash": "6edc5e30bebe07623a329c229caaa676c012ff62",
+      "commit": "6b63c235f32a2a57ebeb0b914f04cd6b4e669208",
+      "file_hashes": {
+        "SKILL.md": "sha256:16bd319b99f6da34da570395cf55dd0f90202a250d3a6a638c4125a7847aafdf"
+      }
+    },
     "skill-creator": {
       "source": "github.com/anthropics/skills/skills/skill-creator",
       "type": "github-subdir",
@@ -20022,6 +20035,12 @@
       "repo_url": "https://github.com/patch-gg/pixelfx.git",
       "skills": [
         "skills/pixelfx"
+      ]
+    },
+    {
+      "repo_url": "https://github.com/wrong-nebula/sculta.git",
+      "skills": [
+        "skills/sculta"
       ]
     }
   ]
