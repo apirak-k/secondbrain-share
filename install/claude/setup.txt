@@ -1,6 +1,6 @@
 # Claude Code plugins, mods and Claude-specific setup. Requires an existing Claude CLI.
 # Windows: planning-with-files' hooks run "sh" directly (not through a shell); put Git for Windows' sh.exe on PATH
-win: git-sh-path | $p = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin'; if (-not (Test-Path "$p\sh.exe")) { throw "sh.exe not found in $p" }; $u=[Environment]::GetEnvironmentVariable('Path','User'); if($u -notlike "*$p*"){ [Environment]::SetEnvironmentVariable('Path',"$u;$p",'User') }
+win: git-sh-path | $p = Get-Command git -All -CommandType Application | ForEach-Object { Join-Path (Split-Path (Split-Path $_.Source)) 'bin' } | Where-Object { Test-Path "$_\sh.exe" } | Select-Object -First 1; if (-not $p) { throw "sh.exe not found next to any git on PATH" }; $u=[Environment]::GetEnvironmentVariable('Path','User'); if($u -notlike "*$p*"){ [Environment]::SetEnvironmentVariable('Path',"$u;$p",'User') }
 # Windows: hyperframes' repo has paths over 260 characters, so its plugin clone fails ("Filename too long") when the user name is long
 win: git-longpaths | git config --global core.longpaths true
 official-marketplace | claude plugin marketplace add anthropics/claude-plugins-official
